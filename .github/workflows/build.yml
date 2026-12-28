@@ -1,0 +1,20 @@
+name: Compilar STUTTR
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --target STUTTR_All --parallel 3
+      - uses: actions/upload-artifact@v6
+        with:
+          name: STUTTR-${{ runner.os }}
+          path: |
+            build/STUTTR_artefacts/Release/VST3/
+            build/STUTTR_artefacts/Release/AU/
+          if-no-files-found: error
